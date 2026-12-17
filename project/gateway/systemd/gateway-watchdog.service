@@ -1,0 +1,8 @@
+[Unit]
+Description=RK3588 Gateway - core service watchdog (once)
+After=gateway-web.service gateway-control.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/gateway/watchdog.py --once
+TimeoutStartSec=90

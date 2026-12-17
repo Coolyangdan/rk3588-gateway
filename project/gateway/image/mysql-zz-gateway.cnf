@@ -1,0 +1,22 @@
+# ============================================================
+# RK3588 智能网关 MySQL 8.0 调优（16 GB 内存 / 120 GB 存储）
+# 安装位置: /etc/mysql/mysql.conf.d/zz-gateway.cnf
+# 只被本机 gateway 业务库使用: 绑定 127.0.0.1，不对外暴露 3306
+# ============================================================
+[mysqld]
+bind-address                = 127.0.0.1
+port                        = 3306
+character-set-server        = utf8mb4
+collation-server            = utf8mb4_0900_ai_ci
+default-time-zone           = '+08:00'
+max_connections             = 100
+innodb_buffer_pool_size     = 1G
+innodb_log_file_size        = 512M
+innodb_flush_log_at_trx_commit = 1
+performance_schema          = OFF
+# 报警/历史写入以顺序追加为主, 降低刷盘抖动
+innodb_io_capacity          = 400
+sql_mode = STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
+
+[client]
+default-character-set       = utf8mb4

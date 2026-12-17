@@ -1,0 +1,16 @@
+[Unit]
+Description=Gateway network finish-up (WAN link, LAN fallback, NAT)
+Documentation=file:///opt/gateway/README.md
+After=network-online.target systemd-networkd.service wpa_supplicant.service gateway-provision.service
+Wants=network-online.target
+Before=gateway-uplink.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/gateway-netcfg.sh
+TimeoutStartSec=180
+StandardOutput=journal+console
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,16 @@
+[Unit]
+Description=Gateway first-boot provisioning (device identity, dirs, permissions)
+Documentation=file:///opt/gateway/README.md
+ConditionPathExists=!/var/lib/gateway/device.json
+Before=strongswan.service gateway-control.service gateway-uplink.service gateway-detect.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/gateway-provision.sh
+TimeoutStartSec=120
+StandardOutput=journal+console
+
+[Install]
+WantedBy=multi-user.target

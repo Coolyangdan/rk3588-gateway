@@ -1,0 +1,13 @@
+[Unit]
+Description=RK3588 Gateway - MySQL retention cleanup (sessions/history/alerts/audit/api_calls)
+After=mysql.service
+Wants=mysql.service
+
+[Service]
+Type=oneshot
+Environment=GATEWAY_CONFIG=/etc/gateway/config.yaml
+Environment=PYTHONPATH=/opt/gateway/vendor
+ExecStart=/usr/bin/python3 /opt/gateway/maintenance.py cleanup
+TimeoutStartSec=600
+Nice=15
+IOSchedulingClass=idle

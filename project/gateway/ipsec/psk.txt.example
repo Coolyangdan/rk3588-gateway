@@ -1,0 +1,10 @@
+# /etc/swanctl/psk.txt 的样例 —— 真实文件不要提交进仓库!
+# 落盘后必须: chown root:root psk.txt && chmod 600 psk.txt
+#
+# 格式: <身份ID> %any : PSK "<预共享密钥>"
+# 身份ID 必须与 swanctl.conf 里的 local.id / remote.id 完全一致。
+#
+# 把 CHANGE_ME_STRONG_PSK 换成你自己的长随机串(建议 32 字符以上),
+# 两边(a网关 与 对端)写同一条即可。
+
+@LOCAL_ID@ %any : PSK "CHANGE_ME_STRONG_PSK"

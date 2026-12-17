@@ -1,0 +1,66 @@
+# ============================================================
+# 不入库清单 (2026-12-09 建立 git 基线时定)
+# 原则: 只提交"能重建交付物"的源码/脚本/文档; 大件、私钥、现场密码一律排除
+# ============================================================
+
+# ---- 体积: GB 级 / 可再下载 / 一次性列表 ----
+/JingXiang/
+/资料/
+/data/
+/Model/
+/tools/windows/
+/rknn-toolkit-lite2/
+/RKNN3_SDK/
+/output/
+/7z_list.txt
+/7z_list2.txt
+
+# ---- 镜像与压缩包 ----
+*.img
+*.img.*
+*.7z
+*.zip
+*.tar
+*.tar.gz
+*.tar.xz
+
+# ---- 私钥/凭据/现场密码 ----
+# bake.env 由 bake.env.example 派生, 里面是 WiFi PSK 与现场网段, 不入库
+bake.env
+**/bake.env
+# certs/ 是控制机侧的测试夹具: peer.pfx(含私钥, 口令 atk123)、CA、拨号脚本与输出
+/certs/
+*.pfx
+*.p12
+*.key
+# OTA 私钥/测试包与一次性发布脚本不进入仓库（.plan-mode 下只有已跟踪的验收工件保留）
+/.plan-mode/p0/
+/.plan-mode/p1/
+/.plan-mode/p2/
+/.plan-mode/p3/
+/.plan-mode/p4/
+/.plan-mode/p2/ota/*.pem
+/.plan-mode/**/ota-key.pem
+**/.tmp-ing/
+**/.security/
+# .plan-mode 的临时脚本/截图/运行输出默认不入库；已跟踪的验收工件不受影响
+/.plan-mode/*
+/project/dist/
+/project/gateway/dist/
+
+# ---- 运行/构建产物与日志 ----
+__pycache__/
+*.pyc
+*.log
+/serial_*.py
+/.plan-mode/_b*.txt
+/.plan-mode/win-*.log
+*.out.txt
+tools/run/state.json
+tools/run/*.db-journal
+
+# ---- 打包输出(48MB tarball, 不入库) ----
+/dist/
+
+# ---- 一次性提交说明草稿 ----
+/.plan-mode/commit-msg*.txt

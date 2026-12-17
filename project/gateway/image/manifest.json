@@ -1,0 +1,384 @@
+{
+  "schema": 1,
+  "note": "镜像出厂对齐清单。bake-rootfs.sh 按它落盘, preflight.sh 按它体检。新增固化项必须同时改两处。",
+  "kernel_release": "6.12.69",
+  "apt_packages": [
+    "strongswan",
+    "strongswan-swanctl",
+    "charon-systemd",
+    "libcharon-extra-plugins",
+    "libstrongswan-extra-plugins",
+    "libstrongswan-standard-plugins",
+    "openssl",
+    "python3-yaml",
+    "iproute2",
+    "net-tools",
+    "iptables",
+    "iptables-persistent",
+    "mysql-server",
+    "python3-pymysql",
+    "python3-cryptography",
+    "python3-serial",
+    "netcat-openbsd",
+    "python3-opencv",
+    "v4l-utils",
+    "fonts-wqy-zenhei"
+  ],
+  "kernel_modules": [
+    "esp4",
+    "ah4",
+    "esp6",
+    "ah6",
+    "authenc",
+    "authencesn",
+    "seqiv",
+    "xcbc",
+    "geniv",
+    "echainiv",
+    "xt_esp",
+    "iptable_filter"
+  ],
+  "modules_load": [
+    "esp4",
+    "ah4",
+    "esp6",
+    "ah6",
+    "authenc",
+    "seqiv",
+    "xcbc",
+    "xt_esp",
+    "iptable_filter"
+  ],
+  "ipsec_plugins": [
+    "libstrongswan-eap-aka.so",
+    "libstrongswan-eap-aka-3gpp.so",
+    "libstrongswan-eap-mschapv2.so",
+    "libstrongswan-eap-tls.so",
+    "libstrongswan-eap-radius.so"
+  ],
+  "gateway_files": [
+    "common.py",
+    "config.yaml",
+    "control_service.py",
+    "uplink_service.py",
+    "detector.py",
+    "detect_service.py",
+    "camera.py",
+    "modbus_sim.py",
+    "modbus_map.py",
+    "modbus_slave_service.py",
+    "db.py",
+    "dbwriter.py",
+    "auth.py",
+    "audit_chain.py",
+    "hmi_pin.py",
+    "health_monitor.py",
+    "api_registry.py",
+    "maintenance.py",
+    "rules.py",
+    "notifier.py",
+    "watchdog.py",
+    "log_rotate.py",
+    "network_rollback.py",
+    "mqtt_ingest_service.py",
+    "mqtt_cmd.py",
+    "mqtt_cmd_service.py",
+    "opcua_server.py",
+    "ota_finish.py",
+    "schema.sql",
+    "db-init.sh",
+    "webui/__init__.py",
+    "webui/app.py",
+    "webui/handlers.py",
+    "webui/config_schema.py",
+    "webui/services.py",
+    "webui/diagnostics.py",
+    "webui/fleet.py",
+    "webui/metrics.py",
+    "webui/network_apply.py",
+    "webui/ota.py",
+    "webui/security_apply.py",
+    "webui/vpn_apply.py",
+    "webui/vpn_certs.py",
+    "webui/vpn_switch.py",
+    "webui/static/index.html",
+    "webui/static/app.js",
+    "webui/static/app.css",
+    "board_ui/main.py",
+    "board_ui/api_client.py",
+    "board_ui/screen_power.py",
+    "bin/gateway-hmi",
+    "image/gateway-hmi.desktop",
+    "image/99-gateway-backlight.rules",
+    "image/00-gateway-hmi"
+  ],
+  "models": [
+    "best.rknn",
+    "best.weight",
+    "pcb_finetune_fp16.rknn",
+    "pcb_finetune_fp16.weight"
+  ],
+  "vendor_packages": [
+    "pymodbus",
+    "paho",
+    "rknn3lite",
+    "asyncua",
+    "aiosqlite",
+    "anyio",
+    "exceptiongroup",
+    "idna",
+    "typing_extensions.py",
+    "cryptography",
+    "cffi",
+    "pycparser",
+    "dateutil",
+    "six.py",
+    "pytz",
+    "sortedcontainers",
+    "wait_for2"
+  ],
+  "systemd_units": [
+    "gateway-control.service",
+    "gateway-uplink.service",
+    "gateway-detect.service",
+    "gateway-mqtt-ingest.service",
+    "gateway-provision.service",
+    "gateway-netcfg.service",
+    "gateway-db-init.service",
+    "gateway-web.service",
+    "gateway-health.service",
+    "gateway-modbus-slave.service",
+    "gateway-opcua.service",
+    "gateway-mqtt-cmd.service",
+    "gateway-logrotate.service",
+    "gateway-backup.service",
+    "gateway-db-maintenance.timer",
+    "gateway-db-backup.timer",
+    "gateway-watchdog.timer",
+    "gateway-logrotate.timer",
+    "gateway-backup.timer"
+  ],
+  "required_paths": [
+    {
+      "path": "etc/gateway/config.yaml",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "etc/gateway/image-release",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "etc/gateway/ota/ota-pub.pem",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "opt/gateway/VERSION",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "etc/gateway/netcfg.conf",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "etc/depmod.d/gateway.conf",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "etc/gateway/wpa_supplicant-wlan0.conf",
+      "type": "file",
+      "mode": "600",
+      "optional": true
+    },
+    {
+      "path": "etc/systemd/network/10-lan.network",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "etc/systemd/network/20-wan-wifi.network",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "etc/modules-load.d/ipsec.conf",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "etc/sysctl.d/60-ipsec.conf",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "etc/sysctl.d/61-gateway.conf",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "etc/iptables/rules.v4",
+      "type": "file",
+      "mode": "640"
+    },
+    {
+      "path": "etc/strongswan.d/charon/eap-aka.conf",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "etc/strongswan.d/charon/eap-mschapv2.conf",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "opt/gateway/",
+      "type": "dir"
+    },
+    {
+      "path": "opt/gateway/models/",
+      "type": "dir"
+    },
+    {
+      "path": "opt/gateway/vendor/",
+      "type": "dir"
+    },
+    {
+      "path": "opt/gateway/ipsec/",
+      "type": "dir"
+    },
+    {
+      "path": "usr/local/sbin/gateway-provision.sh",
+      "type": "file",
+      "mode": "755"
+    },
+    {
+      "path": "usr/local/sbin/gateway-netcfg.sh",
+      "type": "file",
+      "mode": "755"
+    },
+    {
+      "path": "usr/lib/ipsec/plugins/libstrongswan-eap-aka-3gpp.so",
+      "type": "file"
+    },
+    {
+      "path": "lib/modules/6.12.69/extra/esp4.ko",
+      "type": "file"
+    },
+    {
+      "path": "var/lib/gateway/",
+      "type": "dir",
+      "mode": "755"
+    },
+    {
+      "path": "var/lib/gateway/spool/",
+      "type": "dir",
+      "mode": "700"
+    },
+    {
+      "path": "etc/gateway/backups/",
+      "type": "dir",
+      "mode": "700"
+    },
+    {
+      "path": "opt/gateway/schema.sql",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "opt/gateway/db-init.sh",
+      "type": "file",
+      "mode": "755"
+    },
+    {
+      "path": "opt/gateway/maintenance.py",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "etc/mysql/mysql.conf.d/zz-gateway.cnf",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "etc/systemd/system/gateway-db-init.service",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "opt/gateway/webui/app.py",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "opt/gateway/webui/static/index.html",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "opt/gateway/board_ui/main.py",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "opt/gateway/health_monitor.py",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "opt/gateway/board_ui/screen_power.py",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "etc/udev/rules.d/99-gateway-backlight.rules",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "etc/dconf/db/local.d/00-gateway-hmi",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "usr/local/bin/gateway-hmi",
+      "type": "file",
+      "mode": "755"
+    },
+    {
+      "path": "etc/systemd/system/gateway-web.service",
+      "type": "file",
+      "mode": "644"
+    },
+    {
+      "path": "home/alientek/.config/autostart/gateway-hmi.desktop",
+      "type": "file",
+      "mode": "644",
+      "optional": true
+    }
+  ],
+  "release_keys": [
+    "image_version",
+    "image_built_at",
+    "gateway_version",
+    "ipsec_version",
+    "kernel_release",
+    "distro",
+    "serial",
+    "model",
+    "mysql_version"
+  ],
+  "refuse_if_present": [
+    "var/lib/gateway/device.json",
+    "etc/swanctl/psk.txt",
+    "etc/swanctl/private",
+    "etc/gateway/mysql.env",
+    "etc/gateway/initial-admin.txt",
+    "usr/bin/qemu-aarch64-static",
+    "usr/sbin/policy-rc.d"
+  ]
+}

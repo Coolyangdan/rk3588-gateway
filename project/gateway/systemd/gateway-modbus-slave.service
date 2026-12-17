@@ -1,0 +1,17 @@
+[Unit]
+Description=RK3588 Gateway - Modbus TCP slave
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/gateway
+Environment=GATEWAY_CONFIG=/etc/gateway/config.yaml
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=/opt/gateway/vendor
+ExecStart=/usr/bin/python3 /opt/gateway/modbus_slave_service.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

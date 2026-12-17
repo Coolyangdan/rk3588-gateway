@@ -1,0 +1,21 @@
+[Unit]
+Description=RK3588 Gateway - MySQL business DB init (idempotent)
+Documentation=file:/opt/gateway/db-init.sh
+After=network.target mysql.service
+Wants=mysql.service
+# 首启时 schema.sql 含条件 ALTER TABLE alerts/audit_logs；若 Web/监控先连库并持有事务，
+# ALTER 会等 metadata lock，db-init 卡住（实测 health_monitor 持锁 85s 以上）。
+# 明确排在所有业务服务之前，保证干净镜像首启可重复。
+Before=gateway-web.service gateway-control.service gateway-uplink.service gateway-detect.service gateway-health.service gateway-mqtt-ingest.service gateway-mqtt-cmd.service gateway-modbus-slave.service gateway-opcua.service
+ConditionPathExists=/opt/gateway/db-init.sh
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment=GATEWAY_CONFIG=/etc/gateway/config.yaml
+ExecStart=/bin/bash /opt/gateway/db-init.sh
+TimeoutStartSec=300
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

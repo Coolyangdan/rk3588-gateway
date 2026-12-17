@@ -1,0 +1,12 @@
+[Unit]
+Description=RK3588 Gateway - run watchdog every minute
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=60s
+AccuracySec=10s
+Persistent=true
+Unit=gateway-watchdog.service
+
+[Install]
+WantedBy=timers.target

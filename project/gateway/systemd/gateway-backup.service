@@ -1,0 +1,9 @@
+[Unit]
+Description=Gateway full backup (config, state, public certs, MySQL)
+After=network-online.target mysql.service gateway-db-init.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/gateway/maintenance.py bundle
+Nice=10
+IOSchedulingClass=idle

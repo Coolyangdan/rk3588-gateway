@@ -1,0 +1,18 @@
+#!/bin/bash
+# 板端 HMI 启动器：由 alientek 图形会话的 autostart 调用。
+# 只连本机回环 Web（127.0.0.1:8080），需要 XWayland(xcb)，不用 Wayland 原生插件。
+export XDG_RUNTIME_DIR=/run/user/1000
+export DISPLAY=:0
+export QT_QPA_PLATFORM=xcb
+export QT_QPA_FONTDIR=/usr/share/fonts/truetype/wqy
+BASE=${GATEWAY_WEB_URL:-http://127.0.0.1:8080}
+
+# XWayland 的 X0 socket 会比会话晚几秒出现；最多等 60 秒。
+for _ in $(seq 1 60); do
+  if [ -S /tmp/.X11-unix/X0 ]; then
+    break
+  fi
+  sleep 1
+done
+
+exec /usr/bin/python3 /opt/gateway/board_ui/main.py --base "$BASE" --fullscreen

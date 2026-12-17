@@ -1,0 +1,10 @@
+[Unit]
+Description=Run gateway log rotation daily
+
+[Timer]
+OnCalendar=*-*-* 03:37:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

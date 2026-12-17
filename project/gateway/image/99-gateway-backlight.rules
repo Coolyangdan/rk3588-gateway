@@ -1,0 +1,2 @@
+# 背光亮度节点给 video 组可写（alientek 属 video），HMI 才能做息屏/唤醒。
+SUBSYSTEM=="backlight", KERNEL=="backlight*", RUN+="/bin/sh -c 'chgrp video /sys/class/backlight/%k/brightness && chmod 0664 /sys/class/backlight/%k/brightness'"

@@ -1,0 +1,16 @@
+[Unit]
+Description=Gateway Web Console (HTTP :8080)
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/gateway
+Environment=GATEWAY_CONFIG=/etc/gateway/config.yaml
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/gateway/webui/app.py --host 0.0.0.0 --port 8080 --config /etc/gateway/config.yaml
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

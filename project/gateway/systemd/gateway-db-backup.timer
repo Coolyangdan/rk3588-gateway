@@ -1,0 +1,12 @@
+[Unit]
+Description=RK3588 Gateway - daily MySQL backup (keep 14)
+After=gateway-db-init.service
+
+[Timer]
+OnCalendar=*-*-* 02:47:00
+RandomizedDelaySec=300
+Persistent=true
+Unit=gateway-db-backup.service
+
+[Install]
+WantedBy=timers.target

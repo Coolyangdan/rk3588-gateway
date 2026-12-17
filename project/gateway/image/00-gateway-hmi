@@ -1,0 +1,7 @@
+# 工业现场：不许 GNOME 自己关屏/变暗；息屏与触摸唤醒由板端 HMI 负责。
+[org/gnome/desktop/session]
+idle-delay=uint32 0
+
+[org/gnome/settings-daemon/plugins/power]
+idle-dim=false
+sleep-inactive-ac-type='nothing'

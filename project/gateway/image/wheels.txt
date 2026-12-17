@@ -1,0 +1,22 @@
+# ============================================================
+# vendor 版 pip 包(不进 dpkg, 解包到 /opt/gateway/vendor, PYTHONPATH 注入)
+# 每行: <文件名 glob>  <用途说明>
+# 构建机先 pip3 download 到 WHEEL_DIR, 再按 $R 里 python 版本选文件
+# ============================================================
+pymodbus-2.5.3-py2.py3-none-any.whl   Modbus 主站(control_service)
+paho[-_]mqtt-2.1.0-py3-none-any.whl       MQTT 客户端(uplink_service)
+rknn3_toolkit_lite-1.1.0-cp310-*.whl   RK1828 板端推理(detect_service), cp 版本按镜像 python
+asyncua-2.1.0-py3-none-any.whl        OPC UA 服务(gateway-opcua)
+aiosqlite-0.22.1-py3-none-any.whl     asyncua 依赖(异步 SQLite)
+anyio-4.16.0-py3-none-any.whl         asyncua 依赖(异步 I/O)
+exceptiongroup-1.3.1-py3-none-any.whl anyio 依赖(Python<3.11)
+idna-3.11-py3-none-any.whl            anyio 依赖(IDNA)
+typing_extensions-4.16.0-py3-none-any.whl  asyncua/anyio 依赖(typing 扩展)
+cryptography-51.0.1-cp39-abi3-manylinux_2_28_aarch64.whl  asyncua 依赖(TLS/加密)
+cffi-2.1.1-cp310-cp310-manylinux2014_aarch64.manylinux_2_17_aarch64.whl  cryptography 依赖(cffi)
+pycparser-2.22-py3-none-any.whl       cffi 依赖(C 解析)
+python_dateutil-2.9.0.post0-py2.py3-none-any.whl  asyncua 依赖(日期解析)
+six-1.17.0-py2.py3-none-any.whl       python-dateutil 依赖
+pytz-2026.6-py2.py3-none-any.whl      asyncua 依赖(时区)
+sortedcontainers-2.4.0-py2.py3-none-any.whl  asyncua 依赖(有序容器)
+wait_for2-0.4.1-py3-none-any.whl      asyncua 依赖(等待封装)

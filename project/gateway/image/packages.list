@@ -1,0 +1,39 @@
+# ============================================================
+# 镜像要装的 apt 包(构建机 proot 内装进 rootfs)
+# 一行一个; # 开头是注释; 空行忽略
+# 判据: $R/var/lib/dpkg/status 里 Status: install ok installed
+# ============================================================
+
+# ---------- strongSwan(IKEv2/IPsec) ----------
+strongswan
+strongswan-swanctl
+charon-systemd
+libcharon-extra-plugins
+libstrongswan-extra-plugins
+libstrongswan-standard-plugins
+
+# ---------- 证书/密码学工具(证书模式与 gen-certs.sh 用) ----------
+openssl
+
+# ---------- Python 依赖 ----------
+python3-yaml
+# control_service 读 Modbus RTU 需要 pyserial(镜像里曾缺失 → No module named 'serial')
+python3-serial
+# camera.py 相机预览/推理使用 cv2; v4l2-ctl 用于相机设备诊断与能力查询
+python3-opencv
+v4l-utils
+
+# ---------- MySQL 8.0 业务库(用户/会话/审计/历史/报警) ----------
+mysql-server
+python3-pymysql
+# MySQL caching_sha2_password 认证需要 cryptography
+python3-cryptography
+
+# ---------- 网络/诊断(镜像内若已有会被 dpkg 判为已装, 无害) ----------
+iproute2
+net-tools
+iptables
+iptables-persistent
+# board_p0.sh 的 eap-radius 体检用 nc -zu 探测 RADIUS 后端; 镜像缺 nc 时该检查只能 WARN 跳过
+netcat-openbsd
+fonts-wqy-zenhei

@@ -1,0 +1,9 @@
+[Unit]
+Description=Gateway log rotation (self-contained, no logrotate package)
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/gateway/log_rotate.py
+Nice=10
+IOSchedulingClass=idle

@@ -1,0 +1,19 @@
+[Unit]
+Description=RK3588 Gateway - RK1828 YOLOv8 image/camera defect detection
+After=network-online.target rknn3.service
+Wants=network-online.target rknn3.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/gateway
+Environment=GATEWAY_CONFIG=/etc/gateway/config.yaml
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=/opt/gateway/vendor
+RuntimeDirectory=gateway
+RuntimeDirectoryMode=0755
+ExecStart=/usr/bin/python3 /opt/gateway/detect_service.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

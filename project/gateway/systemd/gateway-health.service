@@ -1,0 +1,16 @@
+[Unit]
+Description=Gateway Health Monitor (service/MQTT/slave/queue checks)
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/gateway
+Environment=GATEWAY_CONFIG=/etc/gateway/config.yaml
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/gateway/health_monitor.py
+Restart=always
+RestartSec=10s
+
+[Install]
+WantedBy=multi-user.target

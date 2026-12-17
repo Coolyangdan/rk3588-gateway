@@ -1,0 +1,215 @@
+# ============================================================
+# RK3588 智能网关 —— 统一配置文件
+# 安装位置: /etc/gateway/config.yaml
+# 三块服务 (control / uplink / detect) 都读这一份。
+# 改完配置后: sudo systemctl restart gateway-control gateway-uplink gateway-detect
+# ============================================================
+
+gateway:
+  device_id: "rk3588-gw-001"     # 设备唯一标识(上云用, 也是 MQTT client_id)
+  site: "factory-A"              # 现场名称(多台设备时区分)
+
+storage:
+  db_path: "/var/lib/gateway/queue.db"   # 本地持久化队列(断网续传的核心)
+  max_rows: 50000                        # 队列上限, 超过后丢弃最老的, 防止写爆 eMMC
+
+health:
+  queue_age_warn_seconds: 300   # 队列最老事件超过该秒数告警
+  disk_free_percent: 10         # 根分区剩余低于该比例告警
+  cert_warn_days: 30            # 证书剩余天数低于该值告警
+  backup_warn_hours: 36         # 最近全量备份超过该小时数告警
+
+# ---------------- 下行: 传感器 / 从机 ----------------
+modbus:
+  mode: "tcp"            # tcp | rtu
+  host: "127.0.0.1"      # TCP 模式: 从机 IP; 本机模拟从机就填 127.0.0.1
+  port: 5020             # TCP 模式: 端口 (标准 Modbus TCP 是 502)
+  device: "/dev/ttyS3"   # RTU 模式: 串口设备
+  baudrate: 9600         # RTU 模式: 波特率
+  unit_id: 255           # 从机地址
+  poll_interval: 1.0     # 轮询周期(秒)
+
+  regs:                  # 寄存器地址映射(0 基)
+    temperature: 0       # 温度 x10  (例: 255 = 25.5 度)
+    pressure: 1          # 压力 x10  (例: 42  = 4.2 kPa)
+    control: 10          # 控制输出(写): 0=正常 1=报警 2=停机
+
+# ---------------- 控制输出安全 ----------------
+# 写控制寄存器后回读校验；断线/退出前尽力写安全值；心跳寄存器供从机做看门狗。
+control:
+  safe_level: 0          # 通讯失败/退出时写入的安全值: 0=正常 1=报警 2=停机
+  safe_on_start: true    # 启动后先写一次安全值，再开始采集
+  safe_write_on_offline: true  # 本轮通讯失败时尽力写安全值
+  safe_write_on_exit: true     # SIGTERM/退出前尽力写安全值
+  verify_readback: true  # 写后回读控制寄存器，不一致报警
+  write_on_change: true  # 控制值不变时不重复写
+  heartbeat_register: 0  # 0=关闭；>0 时周期性写递增计数，供从机看门狗
+  heartbeat_period: 5    # 心跳写入周期(秒)
+
+# ---------------- 规则引擎 ----------------
+rules:
+  - name: "高温报警"
+    type: "threshold"
+    register: "temperature"
+    op: ">"
+    value: 60.0
+    level: 1             # 1 = 报警
+  - name: "高温停机"
+    type: "threshold"
+    register: "temperature"
+    op: ">"
+    value: 80.0
+    level: 2             # 2 = 停机
+  - name: "连续NG停机"
+    type: "ng_consecutive"
+    window: 3            # 连续 3 帧 NG 就停机
+    level: 2
+
+# ---------------- 上行: MQTT ----------------
+mqtt:
+  host: "127.0.0.1"      # broker 地址; 本机 mosquitto 就是 127.0.0.1
+  port: 1883             # 明文 1883; TLS 8883 留到阶段 3
+  topic_prefix: "gateway/rk3588"
+  keepalive: 60
+  reconnect_delay: 5     # 断线重连间隔(秒)
+  qos: 1
+  ingest_enabled: true   # 接收 mode=mqtt 从机的上报
+  offline_timeout: 15   # 超过该秒数未收到遥测则标记未接入
+  tls_enabled: false    # 启用 8883 TLS（首次 security bootstrap 后改为 true）
+  tls_ca: "/etc/gateway/tls/mqtt-ca.crt"   # 专用 MQTT CA；缺失时回退服务端证书
+  tls_cert: ""          # Broker 服务端证书；留空使用 Web 证书
+  tls_key: ""           # Broker 服务端私钥；留空使用 Web 私钥
+  client_ca: "/etc/gateway/tls/mqtt-ca.crt"  # 客户端校验 Broker 的 CA；空则回退 tls_ca
+  client_cert: "/etc/gateway/tls/gateway-client.crt"  # 网关 MQTT 客户端证书（mTLS 时必填）
+  client_key: "/etc/gateway/tls/gateway-client.key"   # 网关 MQTT 客户端私钥（mTLS 时必填）
+  mtls_enabled: false   # Broker 要求客户端证书时开启
+  mtls_gateway_cn: "gateway"  # 网关客户端证书 CN
+  mqtts_host: "0.0.0.0"       # mosquitto TLS 监听地址
+  mqtts_port: 8883            # mosquitto TLS 端口
+  username: "gateway"   # broker 账号；密码在 security 页保存（掩码）
+  password: ""
+  slave_username: "slave"
+  slave_password: ""
+
+# ---------------- 协议接入 ----------------
+protocols:
+  modbus_slave:
+    enabled: false
+    host: "0.0.0.0"
+    port: 15020
+    unit_id: 1
+    base_address: 0
+    slave_stride: 10
+    allow_write: false
+  opcua:
+    enabled: false
+    host: "0.0.0.0"
+    port: 4840
+    namespace: "urn:rk3588:gateway"
+    publish_interval: 1.0
+  mqtt_cmd:
+    enabled: false
+
+# ---------------- 管理面安全 ----------------
+security:
+  web:
+    enabled: false      # 启用后额外监听 https://192.168.10.48:8443
+    host: "192.168.10.48"
+    port: 8443
+    cert: "/etc/gateway/tls/web.crt"
+    key: "/etc/gateway/tls/web.key"
+    allowed_cidrs: "127.0.0.1/32,192.168.10.0/24"
+  metrics_enabled: false   # Prometheus /metrics；默认关闭
+  metrics_token: ""        # 远程抓取必须携带 Bearer token；留空仅回环可读
+  network:
+    enabled: false      # 管理面/业务面隔离；默认关闭避免锁死现场
+    management_if: "eth0"
+    wan_if: "wlan0"
+    business_if: ""
+    business_cidrs: ""
+    forward_whitelist_enabled: false  # 启用后仅转发白名单源可经管理口访问 WAN，未列出一律拒绝
+    forward_whitelist: ""             # 逗号分隔单个 IPv4 或 CIDR；启用时必填
+    allow_ssh: true
+    allow_http_8080: true
+    forward_default: "drop"
+    rollback_seconds: 120  # 应用后必须在该时间内确认，否则自动回滚
+  alert:
+    webhook_url: ""     # 为空则不外发；POST JSON
+    min_severity: 3     # 1 低 / 2 中 / 3 高
+    timeout: 5
+
+# ---------------- AI 检测 ----------------
+detect:
+  enabled: true                       # AI 检测开关：关闭后停止推理/NG 判定，相机预览继续
+  camera_enabled: true                # 相机采集开关：仅 source=camera 生效；关闭后停取流/预览，检测服务保持运行
+  model: "/opt/gateway/models/pcb_finetune_fp16.rknn"
+  weight: "/opt/gateway/models/pcb_finetune_fp16.weight"
+  conf_thres: 0.5
+  nms_thres: 0.45
+  source: "image"                     # image | camera；camera 使用 IMX415 实时取流
+  camera_device: "/dev/video-camera0" # IMX415 的 ISP 出图口
+  camera_width: 1280
+  camera_height: 720
+  camera_fps: 8.0
+  camera_event_interval: 2.0          # NG 连击/事件采样间隔(秒)
+  camera_rotate: 270                 # 预览顺时针旋转角度；270 = 逆时针 90°
+  camera_mirror: true                # 预览左右镜像(仅显示与画框坐标，不影响推理输入)
+  camera_color_fix: true             # 预览软件白平衡/亮度修正(不影响推理输入)
+  camera_auto_exposure: true         # IMX415 自动曝光/增益(用户态控制 subdev；低光预览/检测用)
+  image_dir: "/var/lib/gateway/inbox" # 待检测图片丢这里
+  processed_dir: "/var/lib/gateway/processed"
+  output_dir: "/var/lib/gateway/out"  # 检测结果: 画框图 + json
+  poll_interval: 1.0
+
+# ---------------- IPsec 站点到站点隧道 ----------------
+# 作用: 远端工厂/运维通过加密隧道访问 LAN 侧(Modbus 从机 / MQTT / 相机)
+# 装法: sudo REMOTE_GW=<对端公网IP> VPN_PSK='长随机串' bash install-ipsec.sh
+#       (脚本在 project/gateway/ipsec/, 板端位置随你, 例如 /opt/gateway/ipsec)
+# 不想要就把 enabled 改 false —— 三个服务照常跑, 只是 telemetry 里没有 vpn 字段。
+vpn:
+  enabled: true                       # 总开关
+  auth: psk                           # 隧道认证: psk|cert|eap-aka|eap-radius
+  status_cmd: "swanctl --list-sas"    # 取状态的命令(换实现只改这里, 不改代码)
+  status_timeout: 2.0                 # 单次取状态超时(秒), 超时上报 unknown
+  status_interval: 30                 # 多少秒真取一次(避免每秒 spawn 进程)
+  local_net: "192.168.10.0/24"        # LAN 侧网段(暴露给对端)
+  remote_net: "192.168.20.0/24"       # 对端内网段
+  remote_gw: ""                       # 对端公网 IP(留空 = 还没配)
+
+# ---------------- 镜像身份 -------------
+# bake-rootfs.sh 打包时会写 /etc/gateway/image-release (出厂身份证)。
+# 打开 report 后, 每条 telemetry 带上 image 字段, 云端就能看出这台机器
+# 跑的是哪一版镜像 —— 现场升级排查的第一手信息。
+image:
+  report: true                        # 是否把镜像身份放进 telemetry
+  release_file: "/etc/gateway/image-release"
+
+# ---------------- 业务数据库 (MySQL 8.0) ----------------
+# 账号/会话/接口目录/调用记录/审计/采集历史/报警都存这里；
+# 断网续传队列仍在 storage.db_path 指向的 SQLite，两者职责不重叠。
+# 口令不进本文件: 由 /opt/gateway/db-init.sh 生成到 password_file (0600)。
+database:
+  enabled: true
+  host: "127.0.0.1"
+  port: 3306
+  name: "gateway"
+  user: "gateway"
+  password_file: "/etc/gateway/mysql.env"
+  connect_timeout: 3
+  history_retention_days: 30          # 采集历史保留天数
+  alerts_retention_days: 365          # 报警保留天数
+  api_calls_retention_days: 30        # 接口调用记录保留天数
+  audit_retention_days: 365           # 操作审计保留天数
+
+# ---------------- OTA 升级 ----------------
+# 签名包上传后写入 /opt/gateway, 延迟重启并做健康检查; 失败自动回滚。
+# 公钥放在 /etc/gateway/ota/ota-pub.pem, 私钥只在打包机保存。
+ota:
+  channel: "stable"                   # stable|beta
+  allow_downgrade: false              # 是否允许安装低版本(默认禁止)
+
+# ---------------- 看门狗 ----------------
+# gateway-watchdog.timer 每分钟检查核心 unit；cooldown 内不重复重启同一服务。
+watchdog:
+  enabled: true
+  cooldown: 120
